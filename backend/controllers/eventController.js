@@ -54,6 +54,7 @@ export const createEvent = async (req, res) => {
       location,
       date,
       category,
+      image: req.file ? req.file.url : "",
       createdBy: req.user._id,
       status: "pending",
     });
@@ -113,6 +114,10 @@ export const updateEvent = async (req, res) => {
       ratingCount,
       ...updates
     } = req.body;
+
+    if (req.file) {
+      updates.image = req.file.url;
+    }
 
     Object.assign(event, updates);
 

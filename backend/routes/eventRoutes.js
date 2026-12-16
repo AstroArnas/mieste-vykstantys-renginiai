@@ -2,6 +2,7 @@ import express from "express";
 
 import { protect } from "../middleware/authMiddleware.js";
 import { authorize } from "../middleware/roleMiddleware.js";
+import uploadMiddleware from "../middleware/uploadMiddleware.js";
 
 import {
   getEvents,
@@ -21,9 +22,9 @@ const router = express.Router();
 router.get("/", getEvents);
 
 // CLIENT ROUTES
-router.post("/", protect, createEvent);
+router.post("/", protect, uploadMiddleware, createEvent);
 router.get("/my/events", protect, getMyEvents);
-router.put("/:id", protect, updateEvent);
+router.put("/:id", protect, uploadMiddleware, updateEvent);
 router.delete("/:id", protect, deleteEvent);
 
 // ADMIN ROUTES
