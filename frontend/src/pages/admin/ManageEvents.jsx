@@ -8,6 +8,7 @@ function ManageEvents() {
   const [processingId, setProcessingId] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
 
   // FETCH ALL EVENTS
   const fetchEvents = async () => {
@@ -23,9 +24,7 @@ function ManageEvents() {
       setEvents(eventList);
       setError("");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to load events."
-      );
+      setError(err.response?.data?.message || "Failed to load events.");
     } finally {
       setLoading(false);
     }
@@ -40,7 +39,7 @@ function ManageEvents() {
     const action = status === "approved" ? "approve" : "reject";
 
     const confirmed = window.confirm(
-      `Are you sure you want to ${action} this event?`
+      `Are you sure you want to ${action} this event?`,
     );
 
     if (!confirmed) return;
@@ -51,10 +50,9 @@ function ManageEvents() {
       setMessage("");
 
       // Correct backend endpoint
-      const response = await axios.patch(
-        `/events/admin/${eventId}/status`,
-        { status }
-      );
+      const response = await axios.patch(`/events/admin/${eventId}/status`, {
+        status,
+      });
 
       // Update event in local state
       setEvents((previousEvents) =>
@@ -64,18 +62,38 @@ function ManageEvents() {
                 ...event,
                 status: response.data.event?.status || status,
               }
-            : event
-        )
+            : event,
+        ),
       );
 
       setMessage(`Event ${action}d successfully.`);
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          `Failed to ${action} event.`
-      );
+      setError(err.response?.data?.message || `Failed to ${action} event.`);
     } finally {
       setProcessingId(null);
+    }
+  };
+
+  const handleDelete = async (eventId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this event? This action cannot be undone.",
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(eventId);
+      setError("");
+
+      await axios.delete(`/events/${eventId}`);
+
+      setEvents((prevEvents) =>
+        prevEvents.filter((event) => event._id !== eventId),
+      );
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to delete event.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -102,21 +120,16 @@ function ManageEvents() {
   // LOADING
   if (loading) {
     return (
-      <div className="p-8 text-center text-gray-600">
-        Loading events...
-      </div>
+      <div className="p-8 text-center text-gray-600">Loading events...</div>
     );
   }
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-10">
       <div className="mx-auto max-w-7xl">
-
         {/* PAGE HEADER */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
-            Manage Events
-          </h1>
+          <h1 className="text-3xl font-bold text-gray-900">Manage Events</h1>
 
           <p className="mt-2 text-gray-500">
             Review, approve, or reject submitted events.
@@ -168,7 +181,6 @@ function ManageEvents() {
           <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-
                 {/* TABLE HEADER */}
                 <thead className="bg-gray-100 text-gray-600">
                   <tr>
@@ -184,16 +196,13 @@ function ManageEvents() {
                 <tbody className="divide-y divide-gray-100">
                   {filteredEvents.map((event) => (
                     <tr key={event._id}>
-
                       {/* EVENT */}
                       <td className="px-5 py-4">
                         <p className="font-semibold text-gray-900">
                           {event.title}
                         </p>
 
-                        <p className="mt-1 text-gray-500">
-                          {event.location}
-                        </p>
+                        <p className="mt-1 text-gray-500">{event.location}</p>
                       </td>
 
                       {/* ORGANIZER */}
@@ -214,7 +223,7 @@ function ManageEvents() {
                       <td className="px-5 py-4">
                         <span
                           className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${getStatusStyle(
-                            event.status
+                            event.status,
                           )}`}
                         >
                           {event.status || "pending"}
@@ -225,7 +234,6 @@ function ManageEvents() {
                       <td className="px-5 py-4">
                         {event.status === "pending" ? (
                           <div className="flex flex-wrap gap-2">
-
                             {/* APPROVE */}
                             <button
                               onClick={() =>
@@ -251,24 +259,26 @@ function ManageEvents() {
                                 ? "Processing..."
                                 : "Reject"}
                             </button>
-
                           </div>
                         ) : (
-                          <span className="text-gray-400">
-                            No action available
-                          </span>
+                          <button
+                            onClick={() => handleDelete(event._id)}
+                            disabled={deletingId === event._id}
+                            className="font-medium text-red-600 hover:underline disabled:opacity-50"
+                          >
+                            {deletingId === event._id
+                              ? "Deleting..."
+                              : "Delete"}
+                          </button>
                         )}
                       </td>
-
                     </tr>
                   ))}
                 </tbody>
-
               </table>
             </div>
           </div>
         )}
-
       </div>
     </div>
   );
