@@ -13,7 +13,6 @@ function Navbar() {
   return (
     <nav className="border-b border-gray-200">
       <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
-
         <Link to="/" className="text-xl font-bold text-blue-600">
           Eventify
         </Link>
@@ -42,6 +41,13 @@ function Navbar() {
             </>
           ) : (
             <>
+              <Link
+                to={user.role === "admin" ? "/admin" : "/dashboard"}
+                className="hover:text-blue-600"
+              >
+                Dashboard
+              </Link>
+              
               <button
                 onClick={handleLogout}
                 className="text-red-600 hover:text-red-700"
@@ -51,7 +57,6 @@ function Navbar() {
             </>
           )}
         </div>
-
       </div>
     </nav>
   );
