@@ -14,6 +14,7 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/client/Dashboard";
 
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import ManageCategories from "./pages/admin/ManageCategories";
 
 function App() {
   return (
@@ -38,6 +39,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AdminRoute />}>
               <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin/categories" element={<ManageCategories />} />
             </Route>
           </Route>
         </Routes>
