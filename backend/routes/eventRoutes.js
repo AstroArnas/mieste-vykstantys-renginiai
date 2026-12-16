@@ -1,5 +1,8 @@
 import express from "express";
 
+import { protect } from "../middleware/authMiddleware.js";
+import { authorize } from "../middleware/roleMiddleware.js";
+
 import {
   getEvents,
   getEvent,
@@ -18,23 +21,17 @@ const router = express.Router();
 router.get("/", getEvents);
 
 // CLIENT ROUTES
-router.post("/", createEvent);
-router.get("/my/events", getMyEvents);
-router.put("/:id", updateEvent);
-router.delete("/:id", deleteEvent);
+router.post("/", protect, createEvent);
+router.get("/my/events", protect, getMyEvents);
+router.put("/:id", protect, updateEvent);
+router.delete("/:id", protect, deleteEvent);
 
 // ADMIN ROUTES
-router.get(
-  "/admin/all",
-  getAllEventsAdmin
-);
+router.get("/admin/all", protect, authorize("admin"), getAllEventsAdmin);
 
-router.patch(
-  "/admin/:id/status",
-  updateEventStatus
-);
+router.patch("/admin/:id/status", protect, authorize("admin"), updateEventStatus);
 
-router.post("/:id/rate", rateEvent);
+router.post("/:id/rate", protect, rateEvent);
 router.get("/:id", getEvent);
 
 export default router;
