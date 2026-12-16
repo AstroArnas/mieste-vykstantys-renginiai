@@ -10,6 +10,8 @@ import ClientRoute from "./components/ClientRoute";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Events from "./pages/Events";
+import EventDetails from "./pages/EventDetails";
 
 import Dashboard from "./pages/client/Dashboard";
 import CreateEvent from "./pages/client/CreateEvent";
@@ -30,6 +32,8 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/events/:id" element={<EventDetails />} />
 
           {/* Client pages */}
           <Route element={<ProtectedRoute />}>
