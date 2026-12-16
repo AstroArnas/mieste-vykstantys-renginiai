@@ -17,6 +17,7 @@ import MyEvents from "./pages/client/MyEvents";
 
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ManageCategories from "./pages/admin/ManageCategories";
+import ManageEvents from "./pages/admin/ManageEvents";
 
 function App() {
   return (
@@ -44,6 +45,7 @@ function App() {
             <Route element={<AdminRoute />}>
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/admin/categories" element={<ManageCategories />} />
+              <Route path="/admin/events" element={<ManageEvents />} />
             </Route>
           </Route>
         </Routes>
