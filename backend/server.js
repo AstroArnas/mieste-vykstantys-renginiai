@@ -4,6 +4,8 @@ import dotenv from "dotenv";
 
 import connectDB from "./config/db.js";
 
+import categoryRoutes from "./routes/categoryRoutes.js";
+
 dotenv.config();
 
 const app = express();
@@ -14,6 +16,9 @@ connectDB();
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Routes
+app.use("/api/categories", categoryRoutes);
 
 // Default route
 app.get("/", (req, res) => {

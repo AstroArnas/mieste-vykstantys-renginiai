@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const ratingSchema = new mongoose.Schema(
   {
@@ -26,4 +26,6 @@ const ratingSchema = new mongoose.Schema(
 
 ratingSchema.index({ event: 1, user: 1 }, { unique: true });
 
-module.exports = mongoose.model("Rating", ratingSchema);
+const Rating = mongoose.model("Rating", ratingSchema);
+
+export default Rating
