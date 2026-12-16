@@ -16,6 +16,7 @@ import EventDetails from "./pages/EventDetails";
 import Dashboard from "./pages/client/Dashboard";
 import CreateEvent from "./pages/client/CreateEvent";
 import MyEvents from "./pages/client/MyEvents";
+import EditEvent from "./pages/client/EditEvent";
 
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ManageCategories from "./pages/admin/ManageCategories";
@@ -41,6 +42,7 @@ function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/dashboard/create" element={<CreateEvent />} />
               <Route path="/dashboard/events" element={<MyEvents />} />
+              <Route path="/dashboard/edit/:id" element={<EditEvent />}/>
             </Route>
           </Route>
 

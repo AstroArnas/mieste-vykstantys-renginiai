@@ -18,6 +18,7 @@ function MyEvents() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
     fetchMyEvents();
@@ -26,6 +27,7 @@ function MyEvents() {
   const fetchMyEvents = async () => {
     try {
       setLoading(true);
+      setError("");
 
       const response = await axios.get("/events/my/events");
 
@@ -40,6 +42,31 @@ function MyEvents() {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDelete = async (eventId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this event? This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(eventId);
+      setError("");
+
+      await axios.delete(`/events/${eventId}`);
+
+      setEvents((prevEvents) =>
+        prevEvents.filter((event) => event._id !== eventId)
+      );
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Failed to delete event."
+      );
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -65,11 +92,13 @@ function MyEvents() {
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-10">
       <div className="mx-auto max-w-6xl">
+
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">
               My Events
             </h1>
+
             <p className="mt-2 text-gray-500">
               View and manage the events you have submitted.
             </p>
@@ -118,7 +147,7 @@ function MyEvents() {
                     <th className="px-5 py-4">Date</th>
                     <th className="px-5 py-4">Location</th>
                     <th className="px-5 py-4">Status</th>
-                    <th className="px-5 py-4">Action</th>
+                    <th className="px-5 py-4">Actions</th>
                   </tr>
                 </thead>
 
@@ -160,12 +189,33 @@ function MyEvents() {
                       </td>
 
                       <td className="px-5 py-4">
-                        <Link
-                          to={`/events/${event._id}`}
-                          className="font-medium text-blue-600 hover:underline"
-                        >
-                          View
-                        </Link>
+                        <div className="flex items-center gap-3">
+
+                          <Link
+                            to={`/dashboard/edit/${event._id}`}
+                            className="font-medium text-blue-600 hover:underline"
+                          >
+                            Edit
+                          </Link>
+
+                          <Link
+                            to={`/events/${event._id}`}
+                            className="font-medium text-gray-600 hover:underline"
+                          >
+                            View
+                          </Link>
+
+                          <button
+                            onClick={() => handleDelete(event._id)}
+                            disabled={deletingId === event._id}
+                            className="font-medium text-red-600 hover:underline disabled:opacity-50"
+                          >
+                            {deletingId === event._id
+                              ? "Deleting..."
+                              : "Delete"}
+                          </button>
+
+                        </div>
                       </td>
                     </tr>
                   ))}

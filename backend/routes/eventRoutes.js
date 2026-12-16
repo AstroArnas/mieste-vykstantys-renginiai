@@ -14,6 +14,7 @@ import {
   getAllEventsAdmin,
   updateEventStatus,
   rateEvent,
+  getMySingleEvent
 } from "../controllers/eventController.js";
 
 const router = express.Router();
@@ -22,6 +23,7 @@ const router = express.Router();
 router.get("/", getEvents);
 
 // CLIENT ROUTES
+router.get("/my/events/:id", protect, getMySingleEvent);
 router.post("/", protect, uploadMiddleware, createEvent);
 router.get("/my/events", protect, getMyEvents);
 router.put("/:id", protect, uploadMiddleware, updateEvent);
@@ -34,5 +36,6 @@ router.patch("/admin/:id/status", protect, authorize("admin"), updateEventStatus
 
 router.post("/:id/rate", protect, rateEvent);
 router.get("/:id", getEvent);
+
 
 export default router;

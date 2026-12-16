@@ -281,3 +281,25 @@ export const rateEvent = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+// GET SINGLE EVENT FOR OWNER (CLIENT EDIT PAGE)
+export const getMySingleEvent = async (req, res) => {
+  try {
+    const event = await Event.findOne({
+      _id: req.params.id,
+      createdBy: req.user._id,
+    }).populate("category", "name");
+
+    if (!event) {
+      return res.status(404).json({
+        message: "Event not found or you are not authorized.",
+      });
+    }
+
+    res.json(event);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
